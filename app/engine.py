@@ -22,6 +22,9 @@ BATCH_WRITE_OFF_CAP = 5_000.0   # total the agent may write off in a single run
 # ── Intent parsing — natural language → a structured, explainable reading ────
 def parse_intent(intent: str) -> dict:
     t = intent.lower()
+    # "no more than" contains "more than", which means the opposite. Settle these first.
+    t = re.sub(r"\b(?:no|not) (?:more than|greater than|over|above)\b", "at most", t)
+    t = re.sub(r"\b(?:no|not) (?:less than|under|below)\b", "at least", t)
 
     if re.search(r"\bwrite[\s-]?off\b", t):
         action = "write_off"
@@ -36,10 +39,10 @@ def parse_intent(intent: str) -> dict:
     f = parsed["filters"]
 
     # An amount, not an age: "over 90 days" must not become a £90 floor as well.
-    m = re.search(r"(under|below|less than|<)\s*[£$€]?\s*([\d,]+)\b(?!\s*days?\b)", t)
+    m = re.search(r"(under|below|less than|at most|up to|<)\s*[£$€]?\s*([\d,]+)\b(?!\s*days?\b)", t)
     if m:
         f["max_amount"] = float(m.group(2).replace(",", ""))
-    m = re.search(r"(over|above|more than|greater than|>)\s*[£$€]?\s*([\d,]+)\b(?!\s*days?\b)", t)
+    m = re.search(r"(over|above|more than|greater than|at least|>)\s*[£$€]?\s*([\d,]+)\b(?!\s*days?\b)", t)
     if m:
         f["min_amount"] = float(m.group(2).replace(",", ""))
     m = re.search(r"(older than|over|>)\s*(\d+)\s*day", t)

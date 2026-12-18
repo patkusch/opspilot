@@ -1,5 +1,8 @@
 # Changelog
 
+## December 2026
+- "No more than £100" was read as "more than £100", so the agent worked on exactly the items it was told to leave. It, "at most", "up to" and "at least" are now read correctly.
+
 ## November 2026
 - A citation file and a contributing guide.
 - README test count updated to 33.
