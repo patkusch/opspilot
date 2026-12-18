@@ -40,6 +40,10 @@ def parse_intent(intent: str) -> dict:
     # "no more than" contains "more than", which means the opposite. Settle these first.
     t = re.sub(r"\b(?:no|not) (?:more than|greater than|over|above)\b", "at most", t)
     t = re.sub(r"\b(?:no|not) (?:less than|under|below)\b", "at least", t)
+    # The reading below only understands what to do. "Do not write off" would come out
+    # as "write off", so an instruction with a "not" in it is refused, never guessed at.
+    if re.search(r"\b(?:not|never|don['\u2019]?t|except|excluding|apart from|other than)\b", t):
+        raise ValueError("Say only what to do. The agent cannot follow 'not', 'never' or 'except'.")
 
     if re.search(r"\bwrite[\s-]?off\b", t):
         action = "write_off"

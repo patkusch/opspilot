@@ -1,6 +1,7 @@
 # Changelog
 
 ## December 2026
+- "Do not write off anything" was read as "write off", and the agent wrote off 15 items. An instruction with "not", "never" or "except" is now refused, with a message asking for only what to do.
 - An empty instruction was taken as "sort out everything", and the agent cleared 30 items. It is now refused.
 - "Between £100 and £500" was ignored, so the agent worked on items of every size. Ranges of amounts and of ages are now read.
 - An instruction naming two kinds or two currencies, such as "EUR and USD", used only the last one, and "europe" counted as EUR. Every one named now counts, as a whole word.

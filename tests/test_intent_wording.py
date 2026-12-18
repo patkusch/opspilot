@@ -92,3 +92,16 @@ def test_a_range_of_ages():
 def test_an_empty_instruction_is_refused(intent):
     with pytest.raises(ValueError, match="Say what to do"):
         parse_intent(intent)
+
+
+@pytest.mark.parametrize("intent", [
+    "do not write off anything", "don't match the fx breaks", "don\u2019t match the fx breaks", "never write off EUR items",
+    "match everything except the duplicates", "clear everything but not the fx breaks", "write off all excluding USD",
+])
+def test_an_instruction_with_a_not_in_it_is_refused(intent):
+    with pytest.raises(ValueError, match="only what to do"):
+        parse_intent(intent)
+
+
+def test_a_limit_worded_with_not_is_still_a_limit():
+    assert filters("clear items not over £100") == {"max_amount": 100.0}
