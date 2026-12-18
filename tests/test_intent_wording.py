@@ -86,3 +86,9 @@ def test_a_range_of_amounts(text):
 
 def test_a_range_of_ages():
     assert filters("escalate breaks between 30 and 60 days old") == {"min_age": 30, "max_age": 60}
+
+
+@pytest.mark.parametrize("intent", ["", "   ", "\n"])
+def test_an_empty_instruction_is_refused(intent):
+    with pytest.raises(ValueError, match="Say what to do"):
+        parse_intent(intent)

@@ -35,6 +35,8 @@ def _amount(m: re.Match) -> float:
 
 def parse_intent(intent: str) -> dict:
     t = intent.lower()
+    if not t.strip():
+        raise ValueError("Say what to do, for example: match the duplicates under £500.")
     # "no more than" contains "more than", which means the opposite. Settle these first.
     t = re.sub(r"\b(?:no|not) (?:more than|greater than|over|above)\b", "at most", t)
     t = re.sub(r"\b(?:no|not) (?:less than|under|below)\b", "at least", t)

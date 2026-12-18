@@ -30,7 +30,10 @@ def get_state():
 
 @app.post("/api/plan")
 def post_plan(req: PlanReq):
-    return STORE.plan(req.intent).model_dump()
+    try:
+        return STORE.plan(req.intent).model_dump()
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.post("/api/run")

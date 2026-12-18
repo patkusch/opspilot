@@ -63,3 +63,14 @@ def test_reset_puts_the_queue_and_the_trail_back_as_they_started():
     s = main.get_state()
     assert all(b["status"] == "open" for b in s["breaks"])
     assert [a["action"] for a in s["audit"]] == ["queue.loaded"]
+
+
+def test_an_instruction_that_cannot_be_followed_is_a_400_and_changes_nothing():
+    for call in (lambda: main.post_plan(main.PlanReq(intent="  ")), lambda: main.post_run(main.RunReq(intent="", operator="Priya"))):
+        with pytest.raises(HTTPException) as e:
+            call()
+        assert e.value.status_code == 400
+        assert "Say what to do" in e.value.detail
+    s = main.get_state()
+    assert all(b["status"] == "open" for b in s["breaks"])
+    assert [a["action"] for a in s["audit"]] == ["queue.loaded"]

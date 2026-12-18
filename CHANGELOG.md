@@ -1,6 +1,7 @@
 # Changelog
 
 ## December 2026
+- An empty instruction was taken as "sort out everything", and the agent cleared 30 items. It is now refused.
 - "Between £100 and £500" was ignored, so the agent worked on items of every size. Ranges of amounts and of ages are now read.
 - An instruction naming two kinds or two currencies, such as "EUR and USD", used only the last one, and "europe" counted as EUR. Every one named now counts, as a whole word.
 - "Older than 6 weeks" was ignored; only ages in days were read. Weeks, months (30 days) and years now work, and so do "at least" and "more than" with an age.
