@@ -65,6 +65,15 @@ def parse_intent(intent: str) -> dict:
     if m:
         f["max_age"] = int(m.group(1)) * _DAYS[m.group(2)]
 
+    m = re.search(rf"(?:between|from)\s*(\d+)\s*(?:and|to|-)\s*{_AGE}", t)
+    if m:
+        ages = sorted(int(n) * _DAYS[m.group(3)] for n in m.group(1, 2))
+        f["min_age"], f["max_age"] = ages
+    m = re.search(rf"(?:between|from)\s*{_AMOUNT}\s*(?:and|to|-)\s*", t)
+    upper = re.match(_AMOUNT, t[m.end():]) if m else None
+    if upper:
+        f["min_amount"], f["max_amount"] = sorted((_amount(m), _amount(upper)))
+
     kinds = [bt for bt in ("duplicate", "timing", "fx", "missing") if re.search(rf"\b{bt}s?\b", t)]
     if kinds:
         f["break_type"] = kinds[0] if len(kinds) == 1 else kinds

@@ -77,3 +77,12 @@ def test_one_named_kind_reads_as_before_and_plurals_count():
 
 def test_a_word_that_only_contains_a_kind_or_currency_is_not_one():
     assert filters("match items from europe in the estimating account") == {}
+
+
+@pytest.mark.parametrize("text", ["between £100 and £500", "from £100 to £500", "between £500 and £100"])
+def test_a_range_of_amounts(text):
+    assert filters(f"match breaks {text}") == {"min_amount": 100.0, "max_amount": 500.0}
+
+
+def test_a_range_of_ages():
+    assert filters("escalate breaks between 30 and 60 days old") == {"min_age": 30, "max_age": 60}
