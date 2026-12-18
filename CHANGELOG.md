@@ -1,6 +1,7 @@
 # Changelog
 
 ## December 2026
+- A limit written as "£5k" or "£1m" was ignored, so the agent worked on every item, and "£249.99" was cut to £249. Amounts are now read whole.
 - "No more than £100" was read as "more than £100", so the agent worked on exactly the items it was told to leave. It, "at most", "up to" and "at least" are now read correctly.
 
 ## November 2026

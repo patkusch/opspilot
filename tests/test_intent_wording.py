@@ -22,3 +22,15 @@ def test_upper_limits_in_other_words(words):
 @pytest.mark.parametrize("words", ["no less than", "not under", "at least"])
 def test_lower_limits_in_other_words(words):
     assert filters(f"escalate items {words} £5,000") == {"min_amount": 5000.0}
+
+
+@pytest.mark.parametrize("text,amount", [
+    ("£5k", 5000.0), ("£1.5k", 1500.0), ("£1m", 1_000_000.0), ("£2 million", 2_000_000.0), ("£249.99", 249.99), ("1,000", 1000.0),
+])
+def test_amounts_are_read_whole(text, amount):
+    assert filters(f"match items under {text}") == {"max_amount": amount}
+    assert filters(f"match items over {text}") == {"min_amount": amount}
+
+
+def test_an_age_is_still_not_an_amount():
+    assert filters("escalate everything over 90 days old") == {"min_age": 90}
