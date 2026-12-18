@@ -34,3 +34,17 @@ def test_amounts_are_read_whole(text, amount):
 
 def test_an_age_is_still_not_an_amount():
     assert filters("escalate everything over 90 days old") == {"min_age": 90}
+
+
+@pytest.mark.parametrize("words", ["under", "less than", "younger than", "newer than", "up to"])
+def test_an_upper_age_limit(words):
+    assert filters(f"match items {words} 30 days old") == {"max_age": 30}
+
+
+def test_an_upper_age_limit_leaves_old_items_out():
+    from app.engine import build_plan
+    from app.seed import seed_breaks
+    breaks = seed_breaks()
+    ages = {b.id: b.age_days for b in breaks}
+    picked = build_plan("match items under 30 days old", breaks).dispositions
+    assert picked and all(ages[d.break_id] <= 30 for d in picked)

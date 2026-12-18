@@ -57,6 +57,9 @@ def parse_intent(intent: str) -> dict:
     m = re.search(r"(older than|over|>)\s*(\d+)\s*day", t)
     if m:
         f["min_age"] = int(m.group(2))
+    m = re.search(r"(?:younger than|newer than|under|below|less than|at most|up to|<)\s*(\d+)\s*day", t)
+    if m:
+        f["max_age"] = int(m.group(1))
 
     for bt in ("duplicate", "timing", "fx", "missing"):
         if bt in t:
@@ -74,6 +77,8 @@ def _matches(b: Break, f: dict) -> bool:
     if "min_amount" in f and b.amount_gbp < f["min_amount"]:
         return False
     if "min_age" in f and b.age_days < f["min_age"]:
+        return False
+    if "max_age" in f and b.age_days > f["max_age"]:
         return False
     if "break_type" in f and b.break_type != f["break_type"]:
         return False
