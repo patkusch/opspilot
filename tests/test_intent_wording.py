@@ -59,3 +59,21 @@ def test_ages_in_other_units(age, days):
 def test_at_least_and_more_than_work_for_ages():
     assert filters("write off items at least 30 days old") == {"min_age": 30}
     assert filters("write off items more than 30 days old") == {"min_age": 30}
+
+
+def test_every_named_kind_and_currency_counts():
+    from app.engine import build_plan
+    from app.seed import seed_breaks
+    breaks = seed_breaks()
+    by_id = {b.id: b for b in breaks}
+    picked = [by_id[d.break_id] for d in build_plan("match duplicate and timing breaks in EUR and USD", breaks).dispositions]
+    assert {b.break_type for b in picked} == {"duplicate", "timing"}
+    assert {b.currency for b in picked} == {"EUR", "USD"}
+
+
+def test_one_named_kind_reads_as_before_and_plurals_count():
+    assert filters("match duplicates in eur") == {"break_type": "duplicate", "currency": "EUR"}
+
+
+def test_a_word_that_only_contains_a_kind_or_currency_is_not_one():
+    assert filters("match items from europe in the estimating account") == {}

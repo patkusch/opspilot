@@ -65,14 +65,18 @@ def parse_intent(intent: str) -> dict:
     if m:
         f["max_age"] = int(m.group(1)) * _DAYS[m.group(2)]
 
-    for bt in ("duplicate", "timing", "fx", "missing"):
-        if bt in t:
-            f["break_type"] = bt
-    for ccy in ("gbp", "eur", "usd"):
-        if ccy in t:
-            f["currency"] = ccy.upper()
+    kinds = [bt for bt in ("duplicate", "timing", "fx", "missing") if re.search(rf"\b{bt}s?\b", t)]
+    if kinds:
+        f["break_type"] = kinds[0] if len(kinds) == 1 else kinds
+    currencies = [ccy.upper() for ccy in ("gbp", "eur", "usd") if re.search(rf"\b{ccy}\b", t)]
+    if currencies:
+        f["currency"] = currencies[0] if len(currencies) == 1 else currencies
 
     return parsed
+
+
+def _as_list(v) -> list:
+    return v if isinstance(v, list) else [v]
 
 
 def _matches(b: Break, f: dict) -> bool:
@@ -84,9 +88,9 @@ def _matches(b: Break, f: dict) -> bool:
         return False
     if "max_age" in f and b.age_days > f["max_age"]:
         return False
-    if "break_type" in f and b.break_type != f["break_type"]:
+    if "break_type" in f and b.break_type not in _as_list(f["break_type"]):
         return False
-    if "currency" in f and b.currency != f["currency"]:
+    if "currency" in f and b.currency not in _as_list(f["currency"]):
         return False
     return True
 

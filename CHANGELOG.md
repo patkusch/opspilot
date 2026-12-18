@@ -1,6 +1,7 @@
 # Changelog
 
 ## December 2026
+- An instruction naming two kinds or two currencies, such as "EUR and USD", used only the last one, and "europe" counted as EUR. Every one named now counts, as a whole word.
 - "Older than 6 weeks" was ignored; only ages in days were read. Weeks, months (30 days) and years now work, and so do "at least" and "more than" with an age.
 - "Under 30 days old" was ignored, so the agent worked on items of every age. It is now an upper age limit.
 - A limit written as "£5k" or "£1m" was ignored, so the agent worked on every item, and "£249.99" was cut to £249. Amounts are now read whole.
