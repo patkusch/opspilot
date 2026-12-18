@@ -48,3 +48,14 @@ def test_an_upper_age_limit_leaves_old_items_out():
     ages = {b.id: b.age_days for b in breaks}
     picked = build_plan("match items under 30 days old", breaks).dispositions
     assert picked and all(ages[d.break_id] <= 30 for d in picked)
+
+
+@pytest.mark.parametrize("age,days", [("6 weeks", 42), ("1 week", 7), ("2 months", 60), ("1 year", 365), ("45 days", 45)])
+def test_ages_in_other_units(age, days):
+    assert filters(f"write off items older than {age}") == {"min_age": days}
+    assert filters(f"match items newer than {age}") == {"max_age": days}
+
+
+def test_at_least_and_more_than_work_for_ages():
+    assert filters("write off items at least 30 days old") == {"min_age": 30}
+    assert filters("write off items more than 30 days old") == {"min_age": 30}

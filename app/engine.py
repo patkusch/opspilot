@@ -25,6 +25,10 @@ _AMOUNT = (r"[£$€]?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m|thousand|million)?\b"
 _SCALE = {None: 1, "k": 1_000, "thousand": 1_000, "m": 1_000_000, "million": 1_000_000}
 
 
+_AGE = r"(\d+)\s*(day|week|month|year)s?\b"
+_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
+
+
 def _amount(m: re.Match) -> float:
     return round(float(m.group(1).replace(",", "")) * _SCALE[m.group(2)], 2)
 
@@ -54,12 +58,12 @@ def parse_intent(intent: str) -> dict:
     m = re.search(rf"(?:over|above|more than|greater than|at least|>)\s*{_AMOUNT}", t)
     if m:
         f["min_amount"] = _amount(m)
-    m = re.search(r"(older than|over|>)\s*(\d+)\s*day", t)
+    m = re.search(rf"(?:older than|over|above|more than|greater than|at least|>)\s*{_AGE}", t)
     if m:
-        f["min_age"] = int(m.group(2))
-    m = re.search(r"(?:younger than|newer than|under|below|less than|at most|up to|<)\s*(\d+)\s*day", t)
+        f["min_age"] = int(m.group(1)) * _DAYS[m.group(2)]
+    m = re.search(rf"(?:younger than|newer than|under|below|less than|at most|up to|<)\s*{_AGE}", t)
     if m:
-        f["max_age"] = int(m.group(1))
+        f["max_age"] = int(m.group(1)) * _DAYS[m.group(2)]
 
     for bt in ("duplicate", "timing", "fx", "missing"):
         if bt in t:
